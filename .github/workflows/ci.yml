@@ -198,9 +198,71 @@ jobs:
           assert "decays=[(2, 1, 'tool_fail'), (1, 0, 'tool_fail')]" in out, out
           PY
 
+  role-d-gate:
+    name: Role D acceptance gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Role D tests
+        run: |
+          python -m pytest -q \
+            tests/test_run_sched.py \
+            tests/test_http_backend.py \
+            tests/test_demo_confirm.py \
+            tests/test_role_d_docs.py
+
+      - name: Scripted experiment smoke check
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          output_root = Path("var/role-d-results")
+          proc = subprocess.run(
+              [
+                  sys.executable,
+                  "-m",
+                  "agentos.experiments.run_sched",
+                  "--seed",
+                  "20261103",
+                  "--n",
+                  "4",
+                  "--policy",
+                  "fail",
+                  "--output-root",
+                  str(output_root),
+              ],
+              capture_output=True,
+              text=True,
+              timeout=10,
+          )
+          print(proc.stdout)
+          print(proc.stderr)
+          assert proc.returncode == 0, f"run_sched exited {proc.returncode}"
+          result = json.loads((output_root / "20261103-fail.json").read_text())
+          assert result["metrics"]["context_mismatch"] == 0, result
+          PY
+
   package:
     name: Build distributions
-    needs: [test, role-a-gate, role-b-gate, role-c-gate]
+    needs: [test, role-a-gate, role-b-gate, role-c-gate, role-d-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

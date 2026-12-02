@@ -66,7 +66,7 @@ def run_experiment(
 
     output_root = Path(output_root)
     output_root.mkdir(parents=True, exist_ok=True)
-    run_id = _run_id(seed, policy, enable_fail_penalty, enable_io_boost)
+    config_id = _run_id(seed, policy, enable_fail_penalty, enable_io_boost)
     kernel, stats = _run_kernel(
         seed=seed,
         n=n,
@@ -74,7 +74,7 @@ def run_experiment(
         enable_fail_penalty=enable_fail_penalty,
         enable_io_boost=enable_io_boost,
         output_root=output_root,
-        run_id=run_id,
+        run_id=config_id,
     )
     metrics = metrics_for_run(kernel, stats)
     if metrics.get("context_mismatch", 0) != 0:
@@ -82,7 +82,8 @@ def run_experiment(
     if stats.blocked_dep_pids:
         raise RuntimeError("invalid experiment: blocked dependency pids present")
 
-    suffix = run_id.removeprefix(f"{seed}-{policy}")
+    run_id = kernel.trace.run_id
+    suffix = config_id.removeprefix(f"{seed}-{policy}")
     result_path = output_root / f"{seed}-{policy}{suffix}.json"
     result: dict[str, Any] = {
         "run_id": run_id,

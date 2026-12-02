@@ -18,6 +18,7 @@ def test_run_experiment_writes_complete_json_result(tmp_path: Path) -> None:
     assert result["metrics"]["clock"] == "virtual"
     assert "wasted_llm_tokens" in result["metrics"]
     assert "retry_llm_tokens" in result["metrics"]
+    assert result["run_id"] == Path(result["trace_path"]).stem
     artifact = Path(result["result_path"])
     assert artifact.is_file()
     assert json.loads(artifact.read_text(encoding="utf-8")) == result

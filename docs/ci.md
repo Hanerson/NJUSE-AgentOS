@@ -1,15 +1,15 @@
 # CI/CD 说明
 
-工作流位于 `.github/workflows/`，使用 GitHub Actions 检查 Role A 的调度内核、Role B 的系统调用边界，以及 Role C 的调度策略与指标。
+工作流位于 `.github/workflows/`，使用 GitHub Actions 检查 Role A 的调度内核、Role B 的系统调用边界、Role C 的调度策略与指标，以及 Role D 的实验驱动与演示边界。
 
 ## 触发方式
 
 | 工作流 | 触发 | 内容 |
 | --- | --- | --- |
-| [CI](../.github/workflows/ci.yml) | push 到 `main`、任意 PR、手动触发 | 测试矩阵、Role A/B/C 门禁、构建发行包 |
+| [CI](../.github/workflows/ci.yml) | push 到 `main`、任意 PR、手动触发 | 测试矩阵、Role A/B/C/D 门禁、构建发行包 |
 | [Release](../.github/workflows/release.yml) | push `v*` tag | 完整测试、构建、创建 GitHub Release 并附上 sdist/wheel |
 
-## CI 的五个 Job
+## CI 的六个 Job
 
 ### 1. `tests (os, py版本)`
 
@@ -67,9 +67,28 @@ tests/test_mix_determinism.py  固定种子 40 任务、同种子轨迹一致
 
 随后运行验收 3，并断言 `flaky` 两次 `priority_decay`（2→1、1→0），第三次 `FAILED` 且不再入队。
 
-### 5. `Build distributions`
+### 5. `Role D acceptance gate`
 
-在 `test`、`role-a-gate`、`role-b-gate` 与 `role-c-gate` 都通过后，构建 sdist 和 wheel，安装 wheel 做导入冒烟测试，并上传 `dist` artifact。
+Role D 的门禁只使用本地脚本和本地 HTTP 桩，不需要 API Key，也不访问外网：
+
+```text
+tests/test_run_sched.py      固定种子实验、JSON artifact、CLI、overlap smoke
+tests/test_http_backend.py   OpenAI 兼容请求、成功/解析/资源/HTTP 状态映射、脱敏
+tests/test_demo_confirm.py   两轮 run 与 confirm 唤醒，确认前无报告文件
+tests/test_role_d_docs.py    README、验收报告、CI gate 契约
+```
+
+随后运行一个小规模脚本实验：
+
+```text
+python -m agentos.experiments.run_sched --seed 20261103 --n 4 --policy fail --output-root var/role-d-results
+```
+
+检查命令成功、结果 JSON 的 `context_mismatch == 0`，并且没有设置 `AGENTOS_LLM_API_KEY`。真实 HTTP 演示若使用环境变量，配置名为 `AGENTOS_LLM_BASE_URL`、`AGENTOS_LLM_API_KEY`、`AGENTOS_LLM_MODEL`；它不进入多任务实验。
+
+### 6. `Build distributions`
+
+在 `test`、`role-a-gate`、`role-b-gate`、`role-c-gate` 与 `role-d-gate` 都通过后，构建 sdist 和 wheel，安装 wheel 做导入冒烟测试，并上传 `dist` artifact。
 
 ## 让门禁真正生效（仓库推送后手动做一次）
 
@@ -79,6 +98,7 @@ tests/test_mix_determinism.py  固定种子 40 任务、同种子轨迹一致
    - `Role A acceptance gate`
    - `Role B acceptance gate`
    - `Role C acceptance gate`
+   - `Role D acceptance gate`
    - `tests (ubuntu-latest, py3.11)`
    - `tests (ubuntu-latest, py3.12)`
    - `tests (ubuntu-latest, py3.13)`
@@ -136,6 +156,19 @@ python -m pytest -q \
 python -m agentos.workloads.demo_fail
 ```
 
+只跑 Role D 门禁：
+
+```bash
+python -m pytest -q \
+  tests/test_run_sched.py \
+  tests/test_http_backend.py \
+  tests/test_demo_confirm.py \
+  tests/test_role_d_docs.py
+
+python -m agentos.workloads.demo_confirm
+python -m agentos.experiments.run_sched --seed 20261103 --n 4 --policy fail --output-root var/role-d-results
+```
+
 ## 发布流程（CD）
 
 版本号当前在 `pyproject.toml` 的 `version`。发布时：
@@ -153,5 +186,5 @@ tag 推送后 `Release` 工作流会重新跑测试、构建 `dist/*.whl` 与 `d
 
 - **B（系统调用）**：已完成，后续改动必须同时保持 `Role B acceptance gate` 全绿。
 - **C（策略）**：已完成，后续改动必须保持 `Role C acceptance gate` 全绿；`base.py` 的 `uses_bands` 路径不得改变 FCFS/RR 行为，`test_fifo_convoy.py` 与 `test_rr_quantum.py` 必须保持绿。
-- **D（实验驱动）**：新增 `experiments/run_sched.py`、`llm/http.py` 时，不要把 `time.sleep` 带进 `agentos/kernel/`、`agentos/llm/scripted.py`、`agentos/workloads/`，`test_no_sleep.py` 会扫描 AST。
+- **D（实验驱动）**：混合实验使用脚本后端；HTTP 只做单任务演示。新增 `experiments/run_sched.py`、`llm/http.py` 时，不要把 `time.sleep` 带进 `agentos/kernel/`、`agentos/llm/scripted.py`、`agentos/workloads/`，`test_no_sleep.py` 会扫描 AST。
 - 如果新增 Python 版本，只改 `ci.yml` 的矩阵即可。
