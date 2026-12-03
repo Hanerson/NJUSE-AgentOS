@@ -4,14 +4,34 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentos"
-version = "0.1.0"
-description = "Course AgentOS kernel: syscall-grain cooperative scheduling"
+version = "1.0.0"
+description = "Syscall-grain, failure-aware cooperative scheduling kernel for LLM agents"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+authors = [{ name = "Hanerson", email = "hanersonLee@gmail.com" }]
+keywords = ["agent", "scheduler", "kernel", "operating-systems", "llm", "simulation"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Operating Systems",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Hanerson/NJUSE-AgentOS"
+Repository = "https://github.com/Hanerson/NJUSE-AgentOS"
+Changelog = "https://github.com/Hanerson/NJUSE-AgentOS/blob/main/CHANGELOG.md"
+"Demo guide" = "https://github.com/Hanerson/NJUSE-AgentOS/blob/main/docs/demo-guide.md"
 
 [tool.setuptools.packages.find]
 include = ["agentos*"]
