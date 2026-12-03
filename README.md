@@ -7,6 +7,7 @@
 [![CI](https://github.com/Hanerson/NJUSE-AgentOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Hanerson/NJUSE-AgentOS/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Hanerson/NJUSE-AgentOS?color=blue)](https://github.com/Hanerson/NJUSE-AgentOS/releases)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-91%20passed-brightgreen)](https://github.com/Hanerson/NJUSE-AgentOS/actions/workflows/ci.yml)
 
 ---
@@ -177,4 +178,4 @@ git push origin v1.0.0
 
 ## 许可
 
-仓库暂未附带开源许可证。如需在许可证下使用，请先联系维护者。
+本项目以 [MIT 许可证](LICENSE) 发布，Copyright (c) 2026 Hanerson。

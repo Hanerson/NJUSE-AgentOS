@@ -10,11 +10,13 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 authors = [{ name = "Hanerson", email = "hanersonLee@gmail.com" }]
+license = { text = "MIT" }
 keywords = ["agent", "scheduler", "kernel", "operating-systems", "llm", "simulation"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",

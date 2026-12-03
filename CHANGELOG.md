@@ -23,6 +23,7 @@
 - **持久记忆**：`completed.jsonl` 追加写，`recall` 返回最近 20 条匹配记录。
 - **文档**：内核设计文档、[演示手册](docs/demo-guide.md)、CI/CD 说明、Role A/B/C/D 验收记录。
 - **演示**：`demo_preempt`、`demo_overlap`、`demo_fail`、`demo_confirm` 四条可执行演示，输出被 CI 脚本化断言。
+- **许可**：[MIT License](LICENSE)，包元数据同步声明 `license = MIT` 并带上 OSI 分类器。
 
 ### 质量保证
 
