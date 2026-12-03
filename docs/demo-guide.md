@@ -177,7 +177,7 @@ A=DONE B=DONE tool_done.ts_ms=540
 
 ### 3.5 观察点
 
-1. **`540 = 40 + 500`** —— A 在 t=40 发起搜索，服务 500 ms，`tool_done` 落在 t=540。这是纯算术，不是睡眠：整段 540 ms 虚拟时间只花了不到 0.5 秒墙钟。
+1. **`540 = 40 + 500`** —— A 在 t=40 发起搜索，服务 500 ms，`tool_done` 落在 t=540。这是纯算术，不是睡眠：整条演示（含解释器启动）的墙钟不到 1 秒，`tests/test_tool_overlap.py` 对"完整场景墙钟 `< 1.0 s`"有断言。
 2. **B 的 `llm_generate` 夹在 A 的 `sched_block`(t=40) 和 `tool_done`(t=540) 之间** —— 这就是单线程内核里"并发"的严格定义：慢工具已经记账为 `BLOCKED_TOOL`，完成事件还没到，主循环调度了另一个任务的模型步。
 3. **`sched_idle` 记录了一次时钟跳跃** —— 没有就绪任务时主循环把虚拟时钟直接推到下一个事件，而不是 `time.sleep`。
 4. **测试守护**：`tests/test_tool_overlap.py` 用 `time.perf_counter()` 断言整个场景墙钟 `< 1.0 s`；如果实现里偷偷 `time.sleep(0.5)`，这条测试立刻红。
