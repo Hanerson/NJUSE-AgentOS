@@ -79,6 +79,38 @@ python -m agentos.experiments.run_sched --seed 20261103 --policy fail
 
 > 完整讲解、预期输出的逐字解释、追问应答和一页速查卡见 **[演示手册](docs/demo-guide.md)**。
 
+## 交互式 Shell
+
+在项目根目录运行 `python -m agentos`。安装项目后也可以运行 `agentos`。
+Shell 使用脚本模型和真实的内核事件循环，每次启动在 `var/shell/` 下创建独立会话。
+启动提示显示本次 JSONL 日志路径。退出后保留文件，新会话的 PID 从 1 开始。
+
+在同一个新会话依次执行以下命令：
+
+```text
+AgentOS> permissions
+AgentOS> run demo_escape
+AgentOS> log 1 audit
+AgentOS> run demo_read
+AgentOS> log 2 audit
+AgentOS> run demo_confirm
+AgentOS> ps
+AgentOS> context 3
+AgentOS> reject 3
+AgentOS> log 3 audit
+```
+
+- `demo_escape` 请求读取工具根目录外的模拟文件 `../secret.txt`。
+  `perm_check` 的 `decision=allow` 只表示工具名通过权限检查。
+  `syscall_exit` 的 `reason=path_escape` 与 `task_terminal` 的
+  `exit_reason=PERM_DENY` 表示内核拒绝本次读取。该任务没有 `tool_done` 事件。
+- `demo_read` 读取工具根目录内的 `notes.txt`，可用 `context 2` 查看返回的示例内容。
+- `demo_confirm` 同时提交报告写入和独立任务。将 `reject 3` 换成 `confirm 3`
+  即可批准写入。实际 PID 以 `ps` 为准。
+- `log` 查看会话轨迹，`log PID` 查看单任务轨迹，追加 `audit` 仅显示工具与审批相关事件。
+  `sched fifo`、`sched rr`、`sched fail` 在任务全部结束后切换策略。
+  `help` 查看命令，`exit` 退出。Shell 只运行预设场景，不执行宿主机命令。
+
 ## 三种调度策略
 
 | 策略 | 选择规则 | 抢占 | 适用 |

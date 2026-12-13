@@ -20,8 +20,13 @@ def build_confirm(root: Path) -> tuple[Kernel, PCB, PCB]:
         ),
         policy="fifo",
     )
+    return kernel, *submit_confirm(kernel)
+
+
+def submit_confirm(kernel: Kernel) -> tuple[PCB, PCB]:
     report = kernel.submit(
         TaskSpec(
+            arrival_ms=kernel.clock.now_ms,
             agent_id="reporter",
             task_class="short",
             goal="write the report after approval",
@@ -48,6 +53,7 @@ def build_confirm(root: Path) -> tuple[Kernel, PCB, PCB]:
     )
     other = kernel.submit(
         TaskSpec(
+            arrival_ms=kernel.clock.now_ms,
             agent_id="independent",
             task_class="short",
             goal="finish independently",
@@ -62,7 +68,7 @@ def build_confirm(root: Path) -> tuple[Kernel, PCB, PCB]:
             ],
         )
     )
-    return kernel, report, other
+    return report, other
 
 
 def run_confirmation(root: Path = Path("var/demo_confirm")) -> tuple[Kernel, PCB, PCB]:

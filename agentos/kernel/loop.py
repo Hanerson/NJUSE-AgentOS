@@ -63,6 +63,13 @@ class Kernel:
         self._arrived: set[int] = set()
         Path(self.config.tool_root).mkdir(parents=True, exist_ok=True)
 
+    def set_policy(self, policy: str) -> None:
+        """Switch between workloads without discarding process or trace history."""
+        if self.has_unfinished():
+            raise KernelError("finish pending tasks before switching policy")
+        self.sched = _make_scheduler(policy, self.config)
+        self.policy = policy
+
     def submit(self, task: TaskSpec) -> PCB:
         if task.deps:
             raise KernelError("dependency join is not enabled")

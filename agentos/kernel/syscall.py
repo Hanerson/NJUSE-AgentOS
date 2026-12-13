@@ -40,7 +40,7 @@ class SyscallDispatcher:
                 resolve_under_root(self.k.config.tool_root, str(req.args.get("path", "")))
             except PermissionError:
                 result = self._deny(req.name)
-                self._exit(pcb, req.name, result)
+                self._exit(pcb, req.name, result, reason="path_escape")
                 return result
         if decision is Decision.CONFIRM:
             result = StepResult(
@@ -171,7 +171,9 @@ class SyscallDispatcher:
             observation_summary=name,
         )
 
-    def _exit(self, pcb: PCB, name: str, result: StepResult) -> None:
+    def _exit(
+        self, pcb: PCB, name: str, result: StepResult, *, reason: str | None = None
+    ) -> None:
         self.k.trace.syscall_exit(
             pcb,
             name,
@@ -180,4 +182,5 @@ class SyscallDispatcher:
             result.observation_summary,
             tokens=result.tokens,
             cpu_ms=result.cpu_ms,
+            reason=reason,
         )

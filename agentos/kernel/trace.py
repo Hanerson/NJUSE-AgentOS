@@ -107,6 +107,7 @@ class Trace:
         summary: str,
         tokens: int = 0,
         cpu_ms: int = 0,
+        reason: str | None = None,
     ) -> None:
         """The token fields let the experiment driver separate wasted and retry.
 
@@ -119,6 +120,7 @@ class Trace:
             pid=pcb.pid,
             name=name,
             error_class=error_class,
+            reason=reason,
             next_state=next_state,
             observation_summary=summary[:80],
             tokens=tokens,
